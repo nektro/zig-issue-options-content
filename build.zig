@@ -15,6 +15,13 @@ pub fn build(b: *std.Build) void {
         .root_module = exe_mod,
     });
 
+    const options = b.addOptions();
+
+    const git_describe_run = b.addSystemCommand(&.{ "git", "describe", "--tags" });
+    options.addOptionPath("version", git_describe_run.captureStdOut()); // addOptionPath[Content?]
+
+    exe.root_module.addImport("build_options", options.createModule());
+
     b.installArtifact(exe);
 
     const run_cmd = b.addRunArtifact(exe);
